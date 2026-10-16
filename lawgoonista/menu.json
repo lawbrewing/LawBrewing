@@ -7,53 +7,83 @@
     "Brown Butter Toffee",
     "Cookie Butter",
     "Bourbon Caramel",
-    "Brown Sugar"
+    "Pistachio"
   ],
   "drinks": [
     {
       "name": "The Loomis",
       "description": "A majestic and sweet lagoon signature.",
-      "syrups": ["1 pump Creme de Banana", "2 pumps Cookie Butter"]
+      "syrups": [
+        "2 pumps Cookie Butter",
+        "1 pump Creme de Banana"
+      ]
     },
     {
       "name": "Diamond Bay",
       "description": "Clear and crisp sweetness with a hint of salt.",
-      "syrups": ["2 pumps Diamond (Torani)", "1 pump Salted Caramel"]
+      "syrups": [
+        "2 pumps Diamond (Torani)",
+        "1 pump Salted Caramel"
+      ]
     },
     {
       "name": "Toffee Tide",
       "description": "Rich, buttery waves of flavor.",
-      "syrups": ["2 pumps Brown Butter Toffee", "1 pump Carmel Pecan"]
+      "syrups": [
+        "2 pumps Brown Butter Toffee",
+        "1 pump Carmel Pecan"
+      ]
     },
     {
       "name": "Bourbon Bank",
       "description": "A dark, robust shoreline classic.",
-      "syrups": ["2 pumps Bourbon Caramel", "1 pump Brown Sugar"]
+      "syrups": [
+        "2 pumps Bourbon Caramel",
+        "1 pump Pistachio"
+      ]
     },
     {
       "name": "Banana Bread Drift",
       "description": "Comforting baked goods in a glass.",
-      "syrups": ["2 pumps Creme de Banana", "1 pump Carmel Pecan"]
+      "syrups": [
+        "2 pumps Creme de Banana",
+        "1 pump Carmel Pecan"
+      ]
     },
     {
       "name": "Cookie Craze",
       "description": "Sweet, spiced, and decadent.",
-      "syrups": ["1 pump Cookie Butter", "1 pump Brown Butter Toffee", "1 pump Brown Sugar"]
+      "syrups": [
+        "1 pump Cookie Butter",
+        "1 pump Carmel Pecan",
+        "1 pump Pistachio"
+      ]
     },
     {
       "name": "Law's Gold",
       "description": "The perfect balance of sweet and salty.",
-      "syrups": ["1 pump Salted Caramel", "1 pump Bourbon Caramel"]
+      "syrups": [
+        "2 pumps Salted Caramel",
+        "1 pump Bourbon Caramel"
+      ]
     },
     {
       "name": "The Top Rope Splash",
       "description": "A high-flying wave of sweet and salty richness.",
-      "syrups": ["1 pump Brown Butter Toffee", "1 pump Salted Caramel", "1 pump Diamond (Torani)"]
+      "syrups": [
+        "1 pump Diamond (Torani)",
+        "1 pump Brown Butter Toffee",
+        "1 pump Salted Caramel"
+      ]
     },
     {
       "name": "The Pastry Pour",
       "description": "A decadent, dessert-like nod to sweet pastry stouts.",
-      "syrups": ["2 pumps Cookie Butter", "1 pump Bourbon Caramel"]
+      "syrups": [
+        "1 pump Cookie Butter",
+        "1 pump Bourbon Caramel",
+        "1 pump Pistachio"
+      ]
     }
   ]
 }
