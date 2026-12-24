@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bryce's North Pole Brews</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-dark: #070b14;
+      --card-bg: #0f172a;
+      --neon-red: #ff3b5c;
+      --neon-green: #10f5a0;
+      --neon-gold: #ffd166;
+      --neon-ice: #38bdf8;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-dark);
+      color: #f8fafc;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(255, 59, 92, 0.14) 0%, transparent 35%),
+        radial-gradient(circle at 85% 15%, rgba(16, 245, 160, 0.12) 0%, transparent 35%),
+        radial-gradient(circle at 50% 85%, rgba(56, 189, 248, 0.10) 0%, transparent 45%);
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    /* Snow Canvas */
+    #snow-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* String Lights */
+    .light-strand {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 0 12px;
+      height: 26px;
+      border-top: 2px solid #334155;
+      position: relative;
+      z-index: 10;
+      overflow: hidden;
+    }
+
+    .bulb {
+      width: 10px;
+      height: 14px;
+      border-radius: 50% 50% 60% 60%;
+      margin-top: 6px;
+      animation: twinkle 1.8s infinite alternate ease-in-out;
+    }
+
+    .bulb.red { background: #ff3b5c; box-shadow: 0 0 12px #ff3b5c; animation-delay: 0s; }
+    .bulb.green { background: #10f5a0; box-shadow: 0 0 12px #10f5a0; animation-delay: 0.45s; }
+    .bulb.gold { background: #ffd166; box-shadow: 0 0 12px #ffd166; animation-delay: 0.9s; }
+    .bulb.ice { background: #38bdf8; box-shadow: 0 0 12px #38bdf8; animation-delay: 1.35s; }
+
+    @keyframes twinkle {
+      0% { opacity: 0.45; transform: scale(0.9); }
+      100% { opacity: 1; transform: scale(1.1); }
+    }
+
+    /* Glass Cards */
+    .drink-card {
+      background: linear-gradient(145deg, rgba(15, 23, 42, 0.92), rgba(20, 30, 54, 0.85));
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      backdrop-filter: blur(10px);
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .drink-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(16, 245, 160, 0.5);
+      box-shadow: 0 12px 30px -10px rgba(16, 245, 160, 0.22);
+    }
+
+    /* Syrup Colors */
+    .bg-caramel { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+    .bg-hazelnut { background: linear-gradient(90deg, #a16207, #d97706); }
+    .bg-cheesecake { background: linear-gradient(90deg, #f472b6, #fbcfe8); }
+    .bg-toffee { background: linear-gradient(90deg, #7c3aed, #a78bfa); }
+
+    .filter-btn.active {
+      background: linear-gradient(135deg, #10f5a0, #38bdf8);
+      color: #070b14;
+      border-color: transparent;
+      box-shadow: 0 0 18px rgba(16, 245, 160, 0.35);
+    }
+
+    .temp-btn.active {
+      background: linear-gradient(135deg, #ff3b5c, #f97316);
+      color: #fff;
+      box-shadow: 0 0 14px rgba(255, 59, 92, 0.45);
+    }
+    .temp-btn.iced.active {
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      color: #fff;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.45);
+    }
+  </style>
+</head>
+<body class="min-h-screen relative selection:bg-emerald-400 selection:text-slate-950">
+
+  <canvas id="snow-canvas"></canvas>
+
+  <!-- Twinkling Lights Bar -->
+  <div class="light-strand" id="light-strand"></div>
+
+  <!-- Header -->
+  <header class="relative z-10 max-w-6xl mx-auto px-4 pt-6 pb-8 text-center">
+    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-900/80 border border-emerald-400/30 text-emerald-300 text-xs font-bold tracking-wider uppercase mb-4 shadow-lg">
+      <span>🎄</span> Holiday Espresso Lab • Always 3 Pumps <span>⚡</span>
+    </div>
+
+    <h1 class="text-4xl sm:text-6xl font-bold tracking-tight mb-3 bg-gradient-to-r from-rose-400 via-amber-200 to-emerald-300 bg-clip-text text-transparent drop-shadow-sm">
+      Bryce's North Pole Brews
+    </h1>
+    <p class="text-slate-300 max-w-2xl mx-auto text-sm sm:text-base mb-6">
+      10 custom-built Christmas lattes crafted exclusively with <span class="text-amber-300 font-semibold">Salted Caramel</span>, <span class="text-orange-300 font-semibold">Classic Hazelnut</span>, <span class="text-pink-300 font-semibold">Cheesecake</span>, and <span class="text-violet-300 font-semibold">Brown Butter Toffee</span>. Every cup packs exactly 3 pumps and at least 2 flavors.
+    </p>
+
+    <!-- Action Controls -->
+    <div class="flex flex-wrap items-center justify-center gap-3">
+      <!-- Hot / Iced Toggle -->
+      <div class="inline-flex bg-slate-900/90 p-1 rounded-full border border-slate-700/80">
+        <button id="btn-hot" class="temp-btn active px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5">
+          🔥 Hot
+        </button>
+        <button id="btn-iced" class="temp-btn iced px-4 py-2 rounded-full text-xs sm:text-sm font-bold text-slate-300 transition-all flex items-center gap-1.5">
+          🧊 Iced
+        </button>
+      </div>
+
+      <!-- Randomizer -->
+      <button id="btn-random" class="px-5 py-2.5 rounded-full bg-gradient-to-r from-violet-600 to-fuchsia-500 hover:from-violet-500 hover:to-fuchsia-400 text-white text-xs sm:text-sm font-bold shadow-lg shadow-violet-600/25 transition-all hover:scale-105 active:scale-95 flex items-center gap-2">
+        🔮 Shake the Snow Globe
+      </button>
+
+      <!-- Sleigh Drawer Button -->
+      <button id="btn-open-sleigh" class="px-5 py-2.5 rounded-full bg-slate-900/90 hover:bg-slate-800 border border-amber-400/40 text-amber-300 text-xs sm:text-sm font-bold transition-all flex items-center gap-2">
+        🛷 My Sleigh <span id="sleigh-count" class="bg-amber-400 text-slate-950 text-xs font-extrabold px-2 py-0.5 rounded-full">0</span>
+      </button>
+    </div>
+
+    <!-- Syrup Filter Bar -->
+    <div class="mt-7 flex flex-wrap justify-center gap-2" id="filter-bar">
+      <button data-filter="ALL" class="filter-btn active px-3.5 py-1.5 rounded-full text-xs font-bold border border-slate-700 bg-slate-900/70 text-slate-200 transition-all">
+        All 10 Drinks
+      </button>
+      <button data-filter="Salted Caramel" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold border border-amber-400/30 bg-slate-900/70 text-amber-200 hover:border-amber-400 transition-all">
+        ● Salted Caramel
+      </button>
+      <button data-filter="Classic Hazelnut" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold border border-orange-500/30 bg-slate-900/70 text-orange-200 hover:border-orange-400 transition-all">
+        ● Classic Hazelnut
+      </button>
+      <button data-filter="Cheesecake" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold border border-pink-400/30 bg-slate-900/70 text-pink-200 hover:border-pink-400 transition-all">
+        ● Cheesecake
+      </button>
+      <button data-filter="Brown Butter Toffee" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold border border-violet-400/30 bg-slate-900/70 text-violet-200 hover:border-violet-400 transition-all">
+        ● Brown Butter Toffee
+      </button>
+    </div>
+
+    <!-- Legend -->
+    <div class="mt-4 flex flex-wrap justify-center gap-x-5 gap-y-2 text-[11px] text-slate-400 font-medium">
+      <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-caramel inline-block"></span> Salted Caramel</span>
+      <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-hazelnut inline-block"></span> Classic Hazelnut</span>
+      <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-cheesecake inline-block"></span> Cheesecake</span>
+      <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-toffee inline-block"></span> Brown Butter Toffee</span>
+    </div>
+  </header>
+
+  <!-- Menu Grid -->
+  <main class="relative z-10 max-w-6xl mx-auto px-4 pb-20">
+    <div id="menu-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+  </main>
+
+  <!-- Snow Globe Randomizer Modal -->
+  <div id="random-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="bg-slate-900 border border-violet-400/50 rounded-3xl max-w-md w-full p-6 text-center shadow-2xl shadow-violet-900/40 relative">
+      <button id="close-random" class="absolute top-4 right-4 text-slate-400 hover:text-white text-xl font-bold">&times;</button>
+      <div class="text-4xl mb-2">🔮</div>
+      <h2 class="text-2xl font-bold text-white mb-1">RNG Pick for You</h2>
+      <p class="text-xs text-violet-300 uppercase tracking-wider font-bold mb-4">Your Holiday Brew Loadout</p>
+      <div id="random-content" class="bg-slate-950/70 rounded-2xl p-4 border border-slate-800 text-left mb-5"></div>
+      <div class="flex gap-3 justify-center">
+        <button id="btn-reroll" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-bold transition-all">
+          🎲 Re-Roll
+        </button>
+        <button id="btn-add-random" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 text-sm font-extrabold hover:opacity-90 transition-all">
+          + Add to Sleigh
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sleigh Order Drawer -->
+  <div id="sleigh-backdrop" class="fixed inset-0 z-40 hidden bg-slate-950/70 backdrop-blur-sm"></div>
+  <aside id="sleigh-drawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-sm bg-slate-900 border-l border-slate-800 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+      <div>
+        <h2 class="text-xl font-bold text-amber-300 flex items-center gap-2">🛷 My Sleigh</h2>
+        <p class="text-xs text-slate-400">Your saved holiday latte lineup</p>
+      </div>
+      <button id="close-sleigh" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center font-bold">&times;</button>
+    </div>
+
+    <div id="sleigh-items" class="flex-1 overflow-y-auto p-5 space-y-3">
+      <div class="text-center text-slate-500 py-12 text-sm">
+        No drinks in your sleigh yet.<br/>Hit "+ Add" on any brew!
+      </div>
+    </div>
+
+    <div class="p-5 border-t border-slate-800 space-y-2.5">
+      <button id="btn-copy-order" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-extrabold text-sm hover:opacity-90 transition-all flex items-center justify-center gap-2">
+        📋 Copy Order List
+      </button>
+      <button id="btn-clear-sleigh" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-rose-500/20 hover:text-rose-300 text-slate-400 font-semibold text-xs transition-all">
+        Clear Sleigh
+      </button>
+    </div>
+  </aside>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-emerald-400 text-slate-950 font-bold text-xs px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-300">
+    Copied to clipboard!
+  </div>
+
+  <script>
+    const SYRUP_META = {
+      "Salted Caramel": { color: "bg-caramel", short: "Caramel" },
+      "Classic Hazelnut": { color: "bg-hazelnut", short: "Hazelnut" },
+      "Cheesecake": { color: "bg-cheesecake", short: "Cheesecake" },
+      "Brown Butter Toffee": { color: "bg-toffee", short: "Toffee" }
+    };
+
+    // 10 drinks, all EXACTLY 3 pumps, all at least 2 different syrups
+    const DRINKS = [
+      {
+        id: 1,
+        name: "North Pole Drift",
+        emoji: "🏎️",
+        tag: "Signature",
+        desc: "Velvety cheesecake meets golden salted caramel for a smooth, buttery finish.",
+        pumps: [
+          { syrup: "Salted Caramel", count: 2 },
+          { syrup: "Cheesecake", count: 1 }
+        ],
+        garnish: "Whipped cream & caramel drizzle"
+      },
+      {
+        id: 2,
+        name: "Nutcracker Nitro",
+        emoji: "🥜",
+        tag: "Toasty",
+        desc: "Roasted hazelnut and rich brown butter toffee bring big fireplace energy.",
+        pumps: [
+          { syrup: "Classic Hazelnut", count: 2 },
+          { syrup: "Brown Butter Toffee", count: 1 }
+        ],
+        garnish: "Crushed toffee bits"
+      },
+      {
+        id: 3,
+        name: "Frostbite Cheesecake",
+        emoji: "❄️",
+        tag: "Dessert",
+        desc: "Creamy, sweet, and decadent—like a holiday bakery packed into a latte cup.",
+        pumps: [
+          { syrup: "Cheesecake", count: 2 },
+          { syrup: "Brown Butter Toffee", count: 1 }
+        ],
+        garnish: "Graham cracker crumble"
+      },
+      {
+        id: 4,
+        name: "Rudolph's Clutch",
+        emoji: "🦌",
+        tag: "Fan Favorite",
+        desc: "A bold three-way combo of caramel, hazelnut, and cheesecake. Zero misses.",
+        pumps: [
+          { syrup: "Salted Caramel", count: 1 },
+          { syrup: "Classic Hazelnut", count: 1 },
+          { syrup: "Cheesecake", count: 1 }
+        ],
+        garnish: "Flaky sea salt & cocoa dust"
+      },
+      {
+        id: 5,
+        name: "Blizzard Brittle",
+        emoji: "⚡",
+        tag: "Rich & Bold",
+        desc: "Deep caramelized toffee balanced with a salty-sweet caramel kick.",
+        pumps: [
+          { syrup: "Brown Butter Toffee", count: 2 },
+          { syrup: "Salted Caramel", count: 1 }
+        ],
+        garnish: "Toffee drizzle & cold foam"
+      },
+      {
+        id: 6,
+        name: "Santa's Secret Stash",
+        emoji: "🎅",
+        tag: "Triple Threat",
+        desc: "Caramel, hazelnut, and brown butter toffee unite for maximum cozy flavor.",
+        pumps: [
+          { syrup: "Salted Caramel", count: 1 },
+          { syrup: "Classic Hazelnut", count: 1 },
+          { syrup: "Brown Butter Toffee", count: 1 }
+        ],
+        garnish: "Cinnamon sprinkle"
+      },
+      {
+        id: 7,
+        name: "Elf Workshop Fuel",
+        emoji: "🛠️",
+        tag: "Smooth",
+        desc: "Nutty hazelnut softens rich cheesecake for a silky, late-night hangout sip.",
+        pumps: [
+          { syrup: "Classic Hazelnut", count: 2 },
+          { syrup: "Cheesecake", count: 1 }
+        ],
+        garnish: "White chocolate shavings"
+      },
+      {
+        id: 8,
+        name: "Aurora Caramel",
+        emoji: "🌌",
+        tag: "Balanced",
+        desc: "Bright caramel sweetness grounded by warm, nutty hazelnut undertones.",
+        pumps: [
+          { syrup: "Salted Caramel", count: 2 },
+          { syrup: "Classic Hazelnut", count: 1 }
+        ],
+        garnish: "Caramel swirl"
+      },
+      {
+        id: 9,
+        name: "Snowed-In Slice",
+        emoji: "🍰",
+        tag: "Sweet",
+        desc: "Creamy cheesecake layered with a kiss of toasted brown butter toffee.",
+        pumps: [
+          { syrup: "Cheesecake", count: 1 },
+          { syrup: "Brown Butter Toffee", count: 1 },
+          { syrup: "Salted Caramel", count: 1 }
+        ],
+        garnish: "Whipped cream & sea salt"
+      },
+      {
+        id: 10,
+        name: "Sleigh Bells Toffee",
+        emoji: "🔔",
+        tag: "Nutty",
+        desc: "A trio of hazelnut, cheesecake, and brown butter toffee for peak holiday vibes.",
+        pumps: [
+          { syrup: "Classic Hazelnut", count: 1 },
+          { syrup: "Cheesecake", count: 1 },
+          { syrup: "Brown Butter Toffee", count: 1 }
+        ],
+        garnish: "Toffee crunch & vanilla dust"
+      }
+    ];
+
+    let currentTemp = "Hot";
+    let activeFilter = "ALL";
+    let sleigh = [];
+    let currentRandomDrink = null;
+
+    // Build twinkling string lights
+    const lightStrand = document.getElementById("light-strand");
+    const colors = ["red", "green", "gold", "ice"];
+    for (let i = 0; i < 28; i++) {
+      const bulb = document.createElement("div");
+      bulb.className = `bulb ${colors[i % colors.length]}`;
+      lightStrand.appendChild(bulb);
+    }
+
+    // Snowfall Canvas
+    const canvas = document.getElementById("snow-canvas");
+    const ctx = canvas.getContext("2d");
+    let snowflakes = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    function initSnow() {
+      snowflakes = [];
+      const count = Math.min(80, Math.floor(window.innerWidth / 16));
+      for (let i = 0; i < count; i++) {
+        snowflakes.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          r: Math.random() * 2.4 + 0.8,
+          d: Math.random() * 0.9 + 0.35,
+          drift: Math.random() * 0.6 - 0.3
+        });
+      }
+    }
+
+    function drawSnow() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.72)";
+      ctx.beginPath();
+      for (const f of snowflakes) {
+        ctx.moveTo(f.x, f.y);
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      }
+      ctx.fill();
+
+      for (const f of snowflakes) {
+        f.y += f.d;
+        f.x += f.drift;
+        if (f.y > canvas.height + 5) {
+          f.y = -5;
+          f.x = Math.random() * canvas.width;
+        }
+        if (f.x > canvas.width + 5) f.x = -5;
+        if (f.x < -5) f.x = canvas.width + 5;
+      }
+      requestAnimationFrame(drawSnow);
+    }
+    initSnow();
+    drawSnow();
+
+    // Render Pump Bar (3 total segments)
+    function renderPumpBar(pumps) {
+      const segments = [];
+      pumps.forEach(p => {
+        for (let i = 0; i < p.count; i++) {
+          segments.push(`<div class="h-2.5 flex-1 rounded-full ${SYRUP_META[p.syrup].color}" title="1 pump ${p.syrup}"></div>`);
+        }
+      });
+      return `<div class="flex gap-1.5 w-full mt-2">${segments.join("")}</div>`;
+    }
+
+    // Render Menu
+    function renderMenu() {
+      const grid = document.getElementById("menu-grid");
+      const filtered = activeFilter === "ALL"
+        ? DRINKS
+        : DRINKS.filter(d => d.pumps.some(p => p.syrup === activeFilter));
+
+      grid.innerHTML = filtered.map(drink => {
+        const pumpList = drink.pumps
+          .map(p => `<li class="flex justify-between text-xs text-slate-200">
+            <span class="flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-sm ${SYRUP_META[p.syrup].color}"></span>
+              ${p.syrup}
+            </span>
+            <span class="font-bold text-white">${p.count} pump${p.count > 1 ? "s" : ""}</span>
+          </li>`)
+          .join("");
+
+        const tempBadge = currentTemp === "Hot"
+          ? `<span class="text-orange-300 bg-orange-500/15 border border-orange-400/30 px-2 py-0.5 rounded-full text-[11px] font-bold">🔥 Hot</span>`
+          : `<span class="text-sky-300 bg-sky-500/15 border border-sky-400/30 px-2 py-0.5 rounded-full text-[11px] font-bold">🧊 Iced</span>`;
+
+        return `
+          <article class="drink-card rounded-2xl p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-start justify-between gap-2 mb-2">
+                <div class="flex items-center gap-2.5">
+                  <span class="text-2xl">${drink.emoji}</span>
+                  <div>
+                    <h3 class="text-lg font-bold text-white leading-tight">${drink.name}</h3>
+                    <span class="text-[10px] uppercase tracking-wider font-bold text-emerald-300">${drink.tag}</span>
+                  </div>
+                </div>
+                ${tempBadge}
+              </div>
+
+              <p class="text-xs text-slate-400 leading-relaxed mb-4">${drink.desc}</p>
+
+              <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-3 mb-4">
+                <div class="flex justify-between items-center text-[10px] uppercase tracking-wider font-bold text-slate-400 mb-1.5">
+                  <span>Syrup Recipe</span>
+                  <span class="text-amber-300">3 Pumps Total</span>
+                </div>
+                <ul class="space-y-1.5">${pumpList}</ul>
+                ${renderPumpBar(drink.pumps)}
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
+              <span class="text-[11px] text-slate-400 truncate">✨ ${drink.garnish}</span>
+              <button onclick="addToSleigh(${drink.id})" class="shrink-0 px-3.5 py-1.5 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-xs transition-all active:scale-95">
+                + Add
+              </button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    // Hot / Iced Toggle
+    const btnHot = document.getElementById("btn-hot");
+    const btnIced = document.getElementById("btn-iced");
+    btnHot.addEventListener("click", () => {
+      currentTemp = "Hot";
+      btnHot.classList.add("active");
+      btnIced.classList.remove("active");
+      renderMenu();
+    });
+    btnIced.addEventListener("click", () => {
+      currentTemp = "Iced";
+      btnIced.classList.add("active");
+      btnHot.classList.remove("active");
+      renderMenu();
+    });
+
+    // Filters
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeFilter = btn.dataset.filter;
+        renderMenu();
+      });
+    });
+
+    // Toast
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.remove("opacity-0");
+      setTimeout(() => toast.classList.add("opacity-0"), 2000);
+    }
+
+    // Sleigh Logic
+    function addToSleigh(id) {
+      const drink = DRINKS.find(d => d.id === id);
+      if (!drink) return;
+      sleigh.push({ ...drink, temp: currentTemp, uid: Date.now() + Math.random() });
+      updateSleighUI();
+      showToast(`Added ${currentTemp} ${drink.name}!`);
+    }
+
+    function removeFromSleigh(uid) {
+      sleigh = sleigh.filter(item => item.uid !== uid);
+      updateSleighUI();
+    }
+
+    function updateSleighUI() {
+      document.getElementById("sleigh-count").textContent = sleigh.length;
+      const container = document.getElementById("sleigh-items");
+
+      if (sleigh.length === 0) {
+        container.innerHTML = `<div class="text-center text-slate-500 py-12 text-sm">No drinks in your sleigh yet.<br/>Hit "+ Add" on any brew!</div>`;
+        return;
+      }
+
+      container.innerHTML = sleigh.map(item => `
+        <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 flex items-start justify-between gap-2">
+          <div>
+            <div class="font-bold text-sm text-white">${item.emoji} ${item.name}</div>
+            <div class="text-[11px] font-semibold ${item.temp === "Hot" ? "text-orange-300" : "text-sky-300"}">${item.temp} • 3 Pumps</div>
+            <div class="text-[11px] text-slate-400 mt-1">${item.pumps.map(p => `${p.count} ${SYRUP_META[p.syrup].short}`).join(" + ")}</div>
+          </div>
+          <button onclick="removeFromSleigh(${item.uid})" class="text-slate-500 hover:text-rose-400 text-lg leading-none font-bold px-1">&times;</button>
+        </div>
+      `).join("");
+    }
+
+    // Drawer Toggle
+    const drawer = document.getElementById("sleigh-drawer");
+    const backdrop = document.getElementById("sleigh-backdrop");
+    function openSleigh() {
+      drawer.classList.remove("translate-x-full");
+      backdrop.classList.remove("hidden");
+    }
+    function closeSleigh() {
+      drawer.classList.add("translate-x-full");
+      backdrop.classList.add("hidden");
+    }
+    document.getElementById("btn-open-sleigh").addEventListener("click", openSleigh);
+    document.getElementById("close-sleigh").addEventListener("click", closeSleigh);
+    backdrop.addEventListener("click", closeSleigh);
+
+    document.getElementById("btn-clear-sleigh").addEventListener("click", () => {
+      sleigh = [];
+      updateSleighUI();
+    });
+
+    document.getElementById("btn-copy-order").addEventListener("click", () => {
+      if (sleigh.length === 0) return showToast("Your sleigh is empty!");
+      const lines = sleigh.map((item, idx) =>
+        `${idx + 1}. ${item.temp} ${item.name} (${item.pumps.map(p => `${p.count} pump${p.count > 1 ? "s" : ""} ${p.syrup}`).join(", ")})`
+      );
+      navigator.clipboard.writeText(`Bryce's North Pole Brews Order:\n${lines.join("\n")}`).then(() => {
+        showToast("Order copied to clipboard!");
+      });
+    });
+
+    // Randomizer Modal
+    const randomModal = document.getElementById("random-modal");
+    function pickRandomDrink() {
+      currentRandomDrink = DRINKS[Math.floor(Math.random() * DRINKS.length)];
+      const content = document.getElementById("random-content");
+      content.innerHTML = `
+        <div class="flex items-center gap-3 mb-2">
+          <span class="text-3xl">${currentRandomDrink.emoji}</span>
+          <div>
+            <div class="font-bold text-lg text-white">${currentRandomDrink.name}</div>
+            <div class="text-xs text-emerald-300 font-semibold">${currentTemp} • ${currentRandomDrink.tag}</div>
+          </div>
+        </div>
+        <p class="text-xs text-slate-400 mb-3">${currentRandomDrink.desc}</p>
+        <div class="space-y-1">
+          ${currentRandomDrink.pumps.map(p => `<div class="text-xs text-slate-200 flex justify-between"><span>${p.syrup}</span><span class="font-bold">${p.count} pump${p.count > 1 ? "s" : ""}</span></div>`).join("")}
+        </div>
+        ${renderPumpBar(currentRandomDrink.pumps)}
+      `;
+    }
+
+    document.getElementById("btn-random").addEventListener("click", () => {
+      pickRandomDrink();
+      randomModal.classList.remove("hidden");
+      randomModal.classList.add("flex");
+    });
+    document.getElementById("btn-reroll").addEventListener("click", pickRandomDrink);
+    document.getElementById("close-random").addEventListener("click", () => {
+      randomModal.classList.add("hidden");
+      randomModal.classList.remove("flex");
+    });
+    document.getElementById("btn-add-random").addEventListener("click", () => {
+      if (currentRandomDrink) {
+        addToSleigh(currentRandomDrink.id);
+        randomModal.classList.add("hidden");
+        randomModal.classList.remove("flex");
+      }
+    });
+
+    // Init
+    renderMenu();
+  </script>
+</body>
+</html>
